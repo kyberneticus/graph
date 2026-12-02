@@ -1,0 +1,20 @@
+
+INPUT SOAL
+==========================================
+Paste teks soal, akhiri dengan baris kosong:
+
+Pilih subab:
+  1. Graf Teratur
+  2. Graf Berderajat Sama
+  3. Euler dan Hamilton
+  4. DFS dan BFS
+  5. Paritas dan Havel-Hakimi
+
+Input subab (1 sampai 5): 
+SOLVER 5 - PARITAS DAN HAVEL-HAKIMI
+==========================================
+Input jumlahSimpul (1-10): 
+Input derajat tiap simpul:
+  d[1] =   d[2] =   d[3] = 
+jumlahDerajat = 5
+Tidak dapat digambar, karena jumlah derajat semua simpulnya ganjil

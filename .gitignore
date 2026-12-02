@@ -1,3 +1,5 @@
 /main
 /graphviz-output.dot
 /graphviz-output.png
+tests/*.actual
+tests/*.diff

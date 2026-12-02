@@ -1,0 +1,18 @@
+
+INPUT SOAL
+==========================================
+Paste teks soal, akhiri dengan baris kosong:
+
+Pilih subab:
+  1. Graf Teratur
+  2. Graf Berderajat Sama
+  3. Euler dan Hamilton
+  4. DFS dan BFS
+  5. Paritas dan Havel-Hakimi
+
+Input subab (1 sampai 5): 
+SOLVER 2 - GRAF BERDERAJAT SAMA
+==========================================
+Input jumlahSisi (jumlah sisi): Input derajatSimpul (derajat tiap simpul): 
+jumlahDerajat = 2 * jumlahSisi = 2 * 5 = 10
+Graf tidak dapat dibentuk, karena jumlah simpul bukan bilangan bulat

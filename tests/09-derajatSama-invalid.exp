@@ -1,0 +1,22 @@
+
+INPUT SOAL
+==========================================
+Paste teks soal, akhiri dengan baris kosong:
+
+Pilih subab:
+  1. Graf Teratur
+  2. Graf Berderajat Sama
+  3. Euler dan Hamilton
+  4. DFS dan BFS
+  5. Paritas dan Havel-Hakimi
+
+Input subab (1 sampai 5): 
+SOLVER 2 - GRAF BERDERAJAT SAMA
+==========================================
+Input jumlahSisi (jumlah sisi): Input derajatSimpul (derajat tiap simpul): Nilai jumlahSisi atau derajatSimpul tidak valid
+Input jumlahSisi (jumlah sisi): Input harus berupa angka.
+Input jumlahSisi (jumlah sisi): Input derajatSimpul (derajat tiap simpul): Nilai jumlahSisi atau derajatSimpul tidak valid
+Input jumlahSisi (jumlah sisi): Input derajatSimpul (derajat tiap simpul): 
+jumlahDerajat = 2 * jumlahSisi = 2 * 6 = 12
+jumlahSimpul = jumlahDerajat / derajatSimpul = 12 / 3 = 4
+Jumlah simpul graf = 4

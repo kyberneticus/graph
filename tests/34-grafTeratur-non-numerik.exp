@@ -1,0 +1,20 @@
+
+INPUT SOAL
+==========================================
+Paste teks soal, akhiri dengan baris kosong:
+
+Pilih subab:
+  1. Graf Teratur
+  2. Graf Berderajat Sama
+  3. Euler dan Hamilton
+  4. DFS dan BFS
+  5. Paritas dan Havel-Hakimi
+
+Input subab (1 sampai 5): 
+SOLVER 1 - GRAF TERATUR
+==========================================
+Input jumlahSimpul (jumlah simpul): Input harus berupa angka.
+Input jumlahSimpul (jumlah simpul): Input derajatSimpul (derajat tiap simpul): 
+jumlahDerajat = jumlahSimpul * derajatSimpul = 4 * 2 = 8
+jumlahSisi = (jumlahSimpul * derajatSimpul) / 2 = 4
+Dapat digambar, jumlah sisi = 4

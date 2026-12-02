@@ -1,4 +1,3 @@
-#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <string>
@@ -6,139 +5,138 @@ using namespace std;
 
 const int MAX_VERTICES = 10;
 const string BORDER(42, '=');
-const string DIVIDER(42, '-');
 
-const string judulSoal[] = {"Graf Teratur", "Graf Berderajat Sama",
-                            "Euler dan Hamilton", "DFS dan BFS",
-                            "Paritas dan Havel-Hakimi"};
-const string teksSoal[] = {
-    "Apakah graf teratur dengan n simpul dan derajat r dapat dibuat?",
-    "Berapakah jumlah simpul graf berderajat sama dari jumlah sisi dan derajat setiap simpul?",
-    "Apakah graf pada adjacency matrix yang dimasukkan merupakan graf Euler dan Hamiltonian?",
-    "Bagaimana hasil penelusuran adjacency matrix graf dari simpul awal dengan DFS dan BFS?",
-    "Apakah barisan derajat yang dimasukkan dapat membentuk graf sederhana? (uji paritas dan Havel-Hakimi)",
-};
-const string gambarSoal[] = {"", "", "questions/question-3.jpeg",
-                             "questions/question-3.jpeg", ""};
-const int jumlahSoal = 5;
+void dfs(int simpulSaatIni, int jumlahSimpul, int matriksAdj[][MAX_VERTICES],
+         bool visited[]) {
+  visited[simpulSaatIni] = true;
+  cout << simpulSaatIni + 1 << " ";
 
-void dfs(int u, int v, int adj[][MAX_VERTICES], bool visited[]) {
-  visited[u] = true;
-  cout << u + 1 << " ";
-
-  for (int n = 0; n < v; n++) {
-    if (adj[u][n] > 0 && !visited[n])
-      dfs(n, v, adj, visited);
+  for (int i = 0; i < jumlahSimpul; i++) {
+    if (matriksAdj[simpulSaatIni][i] > 0 && !visited[i])
+      dfs(i, jumlahSimpul, matriksAdj, visited);
   }
 }
 
-void bfs(int u, int v, int adj[][MAX_VERTICES], bool visited[]) {
-  int queue[MAX_VERTICES];
+void bfs(int simpulAwal, int jumlahSimpul, int matriksAdj[][MAX_VERTICES],
+         bool visited[]) {
+  int antrean[MAX_VERTICES];
   int front = 0, back = 0;
-  visited[u] = true;
-  queue[back++] = u;
+  visited[simpulAwal] = true;
+  antrean[back++] = simpulAwal;
 
   while (front < back) {
-    int cur = queue[front++];
+    int cur = antrean[front++];
     cout << cur + 1 << " ";
 
-    for (int n = 0; n < v; n++) {
-      if (adj[cur][n] > 0 && !visited[n]) {
-        visited[n] = true;
-        queue[back++] = n;
+    for (int i = 0; i < jumlahSimpul; i++) {
+      if (matriksAdj[cur][i] > 0 && !visited[i]) {
+        visited[i] = true;
+        antrean[back++] = i;
       }
     }
   }
 }
 
-bool cariSiklus(int now, int awal, int jumlah, int v,
-                int adj[][MAX_VERTICES], bool visited[]) {
+bool cariSiklus(int now, int awal, int jumlah, int jumlahSimpul,
+                int matriksAdj[][MAX_VERTICES], bool visited[]) {
   bool hasil;
 
-  if (jumlah == v) {
-    hasil = adj[now][awal] > 0;
+  if (jumlah == jumlahSimpul) {
+    hasil = matriksAdj[now][awal] > 0;
   } else {
     hasil = false;
-    for (int n = 0; n < v; n++) {
-      if (adj[now][n] > 0 && visited[n] == false) {
-        visited[n] = true;
-        hasil = cariSiklus(n, awal, jumlah + 1, v, adj, visited);
+    for (int i = 0; i < jumlahSimpul; i++) {
+      if (matriksAdj[now][i] > 0 && visited[i] == false) {
+        visited[i] = true;
+        hasil = cariSiklus(i, awal, jumlah + 1, jumlahSimpul, matriksAdj,
+                           visited);
         if (hasil)
           break;
-        visited[n] = false;
+        visited[i] = false;
       }
     }
   }
   return hasil;
 }
 
-bool cariLintasan(int now, int jumlah, int v, int adj[][MAX_VERTICES],
-                  bool visited[]) {
+bool cariLintasan(int now, int jumlah, int jumlahSimpul,
+                  int matriksAdj[][MAX_VERTICES], bool visited[]) {
   bool hasil;
 
-  if (jumlah == v) {
+  if (jumlah == jumlahSimpul) {
     hasil = true;
   } else {
     hasil = false;
-    for (int n = 0; n < v; n++) {
-      if (adj[now][n] > 0 && visited[n] == false) {
-        visited[n] = true;
-        hasil = cariLintasan(n, jumlah + 1, v, adj, visited);
+    for (int i = 0; i < jumlahSimpul; i++) {
+      if (matriksAdj[now][i] > 0 && visited[i] == false) {
+        visited[i] = true;
+        hasil = cariLintasan(i, jumlah + 1, jumlahSimpul, matriksAdj, visited);
         if (hasil)
           break;
-        visited[n] = false;
+        visited[i] = false;
       }
     }
   }
   return hasil;
 }
 
-void cekEuler(int jenisGraf, int v, int adj[][MAX_VERTICES]) {
-  int masuk[MAX_VERTICES] = {};
-  int keluar[MAX_VERTICES] = {};
+void resetVisited(int jumlahSimpul, bool visited[]) {
+  for (int i = 0; i < jumlahSimpul; i++)
+    visited[i] = false;
+}
 
-  for (int i = 0; i < v; i++) {
-    for (int j = 0; j < v; j++) {
-      keluar[i] += adj[i][j];
-      masuk[i] += adj[j][i];
-    }
-  }
-
-  int awal = -1;
-  for (int i = 0; i < v && awal == -1; i++) {
-    if (keluar[i] > 0 || masuk[i] > 0)
-      awal = i;
-  }
-
-  if (awal != -1) {
-    bool visited[MAX_VERTICES] = {};
-    int queue[MAX_VERTICES];
-    int front = 0, back = 0;
-    visited[awal] = true;
-    queue[back++] = awal;
-
-    while (front < back) {
-      int u = queue[front++];
-      for (int j = 0; j < v; j++) {
-        if ((adj[u][j] > 0 || adj[j][u] > 0) && !visited[j]) {
-          visited[j] = true;
-          queue[back++] = j;
-        }
+bool cekMatriks(int jenisGraf, int jumlahSimpul,
+                int matriksAdj[][MAX_VERTICES]) {
+  for (int i = 0; i < jumlahSimpul; i++) {
+    for (int j = 0; j < jumlahSimpul; j++) {
+      if (matriksAdj[i][j] < 0) {
+        cout << "Nilai matriks tidak valid" << endl;
+        return false;
+      }
+      if (jenisGraf == 1 && matriksAdj[i][j] != matriksAdj[j][i]) {
+        cout << "Matriks harus simetris" << endl;
+        return false;
       }
     }
+  }
+  return true;
+}
 
-    for (int i = 0; i < v; i++) {
-      if ((keluar[i] > 0 || masuk[i] > 0) && !visited[i]) {
-        cout << "Graf tidak terhubung" << endl;
-        return;
+bool cekTerhubung(int jumlahSimpul, int matriksAdj[][MAX_VERTICES]) {
+  bool visited[MAX_VERTICES] = {};
+  int antrean[MAX_VERTICES];
+  int front = 0, back = 0;
+  visited[0] = true;
+  int hitung = 1;
+  antrean[back++] = 0;
+
+  while (front < back) {
+    int cur = antrean[front++];
+    for (int i = 0; i < jumlahSimpul; i++) {
+      if ((matriksAdj[cur][i] > 0 || matriksAdj[i][cur] > 0) && !visited[i]) {
+        visited[i] = true;
+        hitung++;
+        antrean[back++] = i;
       }
     }
+  }
+  return hitung == jumlahSimpul;
+}
+
+void cekEuler(int jenisGraf, int jumlahSimpul,
+              int matriksAdj[][MAX_VERTICES]) {
+  if (!cekTerhubung(jumlahSimpul, matriksAdj)) {
+    cout << "Graf tidak terhubung" << endl;
+    return;
   }
 
   if (jenisGraf == 1) {
     int ganjil = 0;
-    for (int i = 0; i < v; i++) {
-      int derajat = keluar[i] + adj[i][i]; // loop dua ujung: +2
+    for (int i = 0; i < jumlahSimpul; i++) {
+      int derajat = 0;
+      for (int j = 0; j < jumlahSimpul; j++)
+        derajat += matriksAdj[i][j];
+      derajat += matriksAdj[i][i]; // loop dihitung dua kali
       if (derajat % 2 != 0)
         ganjil++;
     }
@@ -151,8 +149,13 @@ void cekEuler(int jenisGraf, int v, int adj[][MAX_VERTICES]) {
       cout << "Bukan Graf Euler atau Semi Euler" << endl;
   } else {
     int plus = 0, minus = 0, lain = 0;
-    for (int i = 0; i < v; i++) {
-      int selisih = keluar[i] - masuk[i];
+    for (int i = 0; i < jumlahSimpul; i++) {
+      int keluar = 0, masuk = 0;
+      for (int j = 0; j < jumlahSimpul; j++) {
+        keluar += matriksAdj[i][j];
+        masuk += matriksAdj[j][i];
+      }
+      int selisih = keluar - masuk;
       if (selisih == 1)
         plus++;
       else if (selisih == -1)
@@ -170,17 +173,18 @@ void cekEuler(int jenisGraf, int v, int adj[][MAX_VERTICES]) {
   }
 }
 
-void bacaGraf(int jenisGraf, int &v, int adj[][MAX_VERTICES]) {
+void bacaGraf(int jenisGraf, int &jumlahSimpul,
+              int matriksAdj[][MAX_VERTICES]) {
   while (true) {
-    cout << "Input v (jumlah simpul, 1-10): ";
-    if (!(cin >> v)) {
+    cout << "Input jumlahSimpul (jumlah simpul, 1-10): ";
+    if (!(cin >> jumlahSimpul)) {
       cin.clear();
       cin.ignore(1000, '\n');
       cout << "Jumlah simpul tidak valid" << endl;
       continue;
     }
     cin.ignore(1000, '\n');
-    if (v < 1 || v > MAX_VERTICES) {
+    if (jumlahSimpul < 1 || jumlahSimpul > MAX_VERTICES) {
       cout << "Jumlah simpul tidak valid" << endl;
       continue;
     }
@@ -193,59 +197,127 @@ void bacaGraf(int jenisGraf, int &v, int adj[][MAX_VERTICES]) {
     cout << "Isi jumlah sisi dari simpul baris ke simpul kolom." << endl;
     cout << "Diagonal = loop; nilai lebih dari 1 = sisi ganda." << endl;
 
-    bool matriksValid = true;
-    for (int i = 0; i < v && matriksValid; i++) {
+    bool barisTerakhirGagal = false;
+    for (int i = 0; i < jumlahSimpul; i++) {
       cout << "\nBaris " << i + 1 << ':' << endl;
-      for (int j = 0; j < v; j++) {
+      for (int j = 0; j < jumlahSimpul; j++) {
         cout << "  M[" << i + 1 << "][" << j + 1 << "] = ";
-        if (!(cin >> adj[i][j])) {
+        if (!(cin >> matriksAdj[i][j])) {
           cin.clear();
           cin.ignore(1000, '\n');
-          matriksValid = false;
-          break;
+          matriksAdj[i][j] = -1; // dipastikan ditolak cekMatriks
+          barisTerakhirGagal = true;
+        } else {
+          barisTerakhirGagal = false;
         }
       }
     }
-    cin.ignore(1000, '\n');
+    if (!barisTerakhirGagal) // kalau sel terakhir gagal, baris sudah habis dikonsumsi
+      cin.ignore(1000, '\n');
 
-    if (matriksValid) {
-      for (int i = 0; i < v; i++) {
-        for (int j = 0; j < v; j++) {
-          if (adj[i][j] < 0)
-            matriksValid = false;
-        }
-      }
-    }
-    if (!matriksValid) {
-      cout << "Nilai matriks tidak valid" << endl;
+    if (!cekMatriks(jenisGraf, jumlahSimpul, matriksAdj))
       continue;
-    }
-
-    if (jenisGraf == 1) {
-      for (int i = 0; i < v; i++) {
-        for (int j = i + 1; j < v; j++) {
-          if (adj[i][j] != adj[j][i])
-            matriksValid = false;
-        }
-      }
-      if (!matriksValid) {
-        cout << "Matriks harus simetris" << endl;
-        continue;
-      }
-    }
     break;
   }
 
   cout << "\nADJACENCY MATRIX\n" << BORDER << endl;
   cout << setw(5) << "";
-  for (int j = 0; j < v; j++)
+  for (int j = 0; j < jumlahSimpul; j++)
     cout << setw(4) << j + 1;
-  cout << "\n" << string(5 + 4 * v, '-') << endl;
-  for (int i = 0; i < v; i++) {
+  cout << "\n" << string(5 + 4 * jumlahSimpul, '-') << endl;
+  for (int i = 0; i < jumlahSimpul; i++) {
     cout << setw(3) << i + 1 << " |";
-    for (int j = 0; j < v; j++)
-      cout << setw(4) << adj[i][j];
+    for (int j = 0; j < jumlahSimpul; j++)
+      cout << setw(4) << matriksAdj[i][j];
     cout << endl;
+  }
+}
+
+void grafTeratur() {
+  cout << "\nSOLVER 1 - GRAF TERATUR\n" << BORDER << endl;
+  int jumlahSimpul, derajatSimpul;
+  while (true) {
+    cout << "Input jumlahSimpul (jumlah simpul): ";
+    while (!(cin >> jumlahSimpul)) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Input harus berupa angka." << endl
+           << "Input jumlahSimpul (jumlah simpul): ";
+    }
+    cout << "Input derajatSimpul (derajat tiap simpul): ";
+    while (!(cin >> derajatSimpul)) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Input harus berupa angka." << endl
+           << "Input derajatSimpul (derajat tiap simpul): ";
+    }
+    cin.ignore(1000, '\n');
+    if (jumlahSimpul < 1 || derajatSimpul < 0) {
+      cout << "Nilai jumlahSimpul atau derajatSimpul tidak valid" << endl;
+      continue;
+    }
+    break;
+  }
+
+  const int jumlahDerajat = jumlahSimpul * derajatSimpul;
+  cout << "\njumlahDerajat = jumlahSimpul * derajatSimpul = "
+       << jumlahSimpul << " * " << derajatSimpul << " = " << jumlahDerajat
+       << endl;
+  if (jumlahDerajat % 2 != 0) {
+    cout << "Tidak dapat digambar, karena jumlah derajat semua "
+            "simpulnya ganjil"
+         << endl;
+  } else if (derajatSimpul > jumlahSimpul - 1) {
+    cout << "Tidak dapat digambar, karena derajat melebihi jumlah "
+            "simpul lain"
+         << endl;
+  } else {
+    const int jumlahSisi = (jumlahSimpul * derajatSimpul) / 2;
+    cout << "jumlahSisi = (jumlahSimpul * derajatSimpul) / 2 = "
+         << jumlahSisi << endl;
+    cout << "Dapat digambar, jumlah sisi = " << jumlahSisi << endl;
+  }
+}
+
+void derajatSama() {
+  cout << "\nSOLVER 2 - GRAF BERDERAJAT SAMA\n" << BORDER << endl;
+  int jumlahSisi, derajatSimpul;
+  while (true) {
+    cout << "Input jumlahSisi (jumlah sisi): ";
+    while (!(cin >> jumlahSisi)) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Input harus berupa angka." << endl
+           << "Input jumlahSisi (jumlah sisi): ";
+    }
+    cout << "Input derajatSimpul (derajat tiap simpul): ";
+    while (!(cin >> derajatSimpul)) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      cout << "Input harus berupa angka." << endl
+           << "Input derajatSimpul (derajat tiap simpul): ";
+    }
+    cin.ignore(1000, '\n');
+    if (jumlahSisi < 0 || derajatSimpul <= 0) {
+      cout << "Nilai jumlahSisi atau derajatSimpul tidak valid" << endl;
+      continue;
+    }
+    break;
+  }
+
+  const int jumlahDerajat = 2 * jumlahSisi;
+  cout << "\njumlahDerajat = 2 * jumlahSisi = 2 * " << jumlahSisi << " = "
+       << jumlahDerajat << endl;
+  if (jumlahDerajat % derajatSimpul == 0) {
+    const int jumlahSimpul = jumlahDerajat / derajatSimpul;
+    cout << "jumlahSimpul = jumlahDerajat / derajatSimpul = "
+         << jumlahDerajat << " / " << derajatSimpul << " = " << jumlahSimpul
+         << endl;
+    cout << "Jumlah simpul graf = " << jumlahSimpul << endl;
+  } else {
+    cout << "Graf tidak dapat dibentuk, karena jumlah simpul bukan "
+            "bilangan bulat"
+         << endl;
   }
 }
 
@@ -263,29 +335,30 @@ void cekEulerAtauHamilton() {
     cin.ignore(1000, '\n');
     if (jenisGraf == 1 || jenisGraf == 2)
       break;
+    cout << "Jenis graf tidak valid" << endl;
   }
 
-  int v = 0;
-  int adj[MAX_VERTICES][MAX_VERTICES] = {};
-  bacaGraf(jenisGraf, v, adj);
-  cekEuler(jenisGraf, v, adj);
+  int jumlahSimpul = 0;
+  int matriksAdj[MAX_VERTICES][MAX_VERTICES] = {};
+  bacaGraf(jenisGraf, jumlahSimpul, matriksAdj);
+  cekEuler(jenisGraf, jumlahSimpul, matriksAdj);
 
   bool adaSiklus = false;
   bool visited[MAX_VERTICES] = {};
-  if (v >= 3) {
+  if (jumlahSimpul >= 3) {
+    resetVisited(jumlahSimpul, visited);
     visited[0] = true;
-    adaSiklus = cariSiklus(0, 0, 1, v, adj, visited);
+    adaSiklus = cariSiklus(0, 0, 1, jumlahSimpul, matriksAdj, visited);
   }
 
   if (adaSiklus) {
     cout << "Graf Hamilton" << endl;
   } else {
     bool adaLintasan = false;
-    for (int i = 0; i < v; i++) {
-      for (int j = 0; j < v; j++)
-        visited[j] = false;
+    for (int i = 0; i < jumlahSimpul && !adaLintasan; i++) {
+      resetVisited(jumlahSimpul, visited);
       visited[i] = true;
-      if (cariLintasan(i, 1, v, adj, visited))
+      if (cariLintasan(i, 1, jumlahSimpul, matriksAdj, visited))
         adaLintasan = true;
     }
 
@@ -298,76 +371,84 @@ void cekEulerAtauHamilton() {
 
 void cekDfsAtauBfs() {
   cout << "\nSOLVER 4 - DFS DAN BFS\n" << BORDER << endl;
-  int v = 0;
-  int adj[MAX_VERTICES][MAX_VERTICES] = {};
-  bacaGraf(1, v, adj);
+  int jumlahSimpul = 0;
+  int matriksAdj[MAX_VERTICES][MAX_VERTICES] = {};
+  bacaGraf(1, jumlahSimpul, matriksAdj);
 
-  int u;
-  cout << "Input u (1 sampai " << v << "): ";
-  if (!(cin >> u)) {
-    cin.clear();
-    cin.ignore(1000, '\n');
-    u = 0;
-  }
-  cin.ignore(1000, '\n');
-
-  if (u >= 1 && u <= v) {
-    --u;
-    bool visited[MAX_VERTICES] = {};
-    cout << "\nDFS: ";
-    dfs(u, v, adj, visited);
-    cout << endl;
-
-    for (int i = 0; i < v; i++)
-      visited[i] = false;
-    cout << "BFS: ";
-    bfs(u, v, adj, visited);
-    cout << endl;
-  } else {
+  int simpulAwal;
+  while (true) {
+    cout << "Input simpulAwal (1 sampai " << jumlahSimpul << "): ";
+    if (!(cin >> simpulAwal)) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+      simpulAwal = 0;
+    } else {
+      cin.ignore(1000, '\n');
+    }
+    if (simpulAwal >= 1 && simpulAwal <= jumlahSimpul)
+      break;
     cout << "Simpul awal tidak valid" << endl;
   }
+  --simpulAwal;
+
+  bool visited[MAX_VERTICES] = {};
+  cout << "\nDFS: ";
+  dfs(simpulAwal, jumlahSimpul, matriksAdj, visited);
+  cout << endl;
+
+  resetVisited(jumlahSimpul, visited);
+  cout << "BFS: ";
+  bfs(simpulAwal, jumlahSimpul, matriksAdj, visited);
+  cout << endl;
 }
 
 void cekParitasDanHavelHakimi() {
   cout << "\nSOLVER 5 - PARITAS DAN HAVEL-HAKIMI\n" << BORDER << endl;
-  int n;
+  int jumlahSimpul;
   while (true) {
-    cout << "Input n (1-10): ";
-    if (!(cin >> n)) {
+    cout << "Input jumlahSimpul (1-10): ";
+    if (!(cin >> jumlahSimpul)) {
       cin.clear();
       cin.ignore(1000, '\n');
       cout << "Jumlah simpul tidak valid" << endl;
       continue;
     }
     cin.ignore(1000, '\n');
-    if (n >= 1 && n <= MAX_VERTICES)
+    if (jumlahSimpul >= 1 && jumlahSimpul <= MAX_VERTICES)
       break;
     cout << "Jumlah simpul tidak valid" << endl;
   }
 
   int d[MAX_VERTICES] = {};
+  int jumlahDerajat = 0;
   while (true) {
-    cout << "\nInput derajat tiap simpul:" << endl;
     bool derajatValid = true;
-    for (int i = 0; i < n; i++) {
+    bool barisGagal = false;
+    jumlahDerajat = 0;
+    cout << "\nInput derajat tiap simpul:" << endl;
+    for (int i = 0; i < jumlahSimpul; i++) {
       cout << "  d[" << i + 1 << "] = ";
       if (!(cin >> d[i])) {
         cin.clear();
         cin.ignore(1000, '\n');
         d[i] = -1;
+        barisGagal = true;
       }
-      if (d[i] < 0)
+      if (d[i] < 0) {
         derajatValid = false;
+        cout << "Nilai derajat tidak valid" << endl;
+        break;
+      }
+      jumlahDerajat += d[i];
     }
-    cin.ignore(1000, '\n');
-    if (derajatValid)
+    if (derajatValid) {
+      cin.ignore(1000, '\n');
       break;
-    cout << "Nilai derajat tidak valid" << endl;
+    }
+    if (!barisGagal) // kalau baca gagal, baris sudah habis dikonsumsi
+      cin.ignore(1000, '\n');
   }
 
-  int jumlahDerajat = 0;
-  for (int i = 0; i < n; i++)
-    jumlahDerajat += d[i];
   cout << "\njumlahDerajat = " << jumlahDerajat << endl;
 
   if (jumlahDerajat % 2 != 0) {
@@ -375,12 +456,12 @@ void cekParitasDanHavelHakimi() {
             "simpulnya ganjil"
          << endl;
   } else {
-    int sisa = n;
     bool bisaDigambar = true;
 
     while (true) {
-      for (int i = 0; i < sisa; i++)
-        for (int j = i + 1; j < sisa; j++)
+      // urutkan d dari besar ke kecil
+      for (int i = 0; i < jumlahSimpul; i++)
+        for (int j = i + 1; j < jumlahSimpul; j++)
           if (d[j] > d[i]) {
             int tukar = d[i];
             d[i] = d[j];
@@ -388,19 +469,19 @@ void cekParitasDanHavelHakimi() {
           }
 
       cout << "Barisan:";
-      for (int i = 0; i < sisa; i++)
+      for (int i = 0; i < jumlahSimpul; i++)
         cout << " " << d[i];
       cout << endl;
 
-      if (sisa == 0 || d[0] == 0)
+      if (jumlahSimpul == 0 || d[0] == 0)
         break;
 
-      int k = d[0];
-      for (int i = 0; i < sisa - 1; i++)
+      int derajatTerbesar = d[0];
+      for (int i = 0; i < jumlahSimpul - 1; i++)
         d[i] = d[i + 1];
-      sisa--;
+      jumlahSimpul--;
 
-      if (k > sisa) {
+      if (derajatTerbesar > jumlahSimpul) {
         bisaDigambar = false;
         cout << "Tidak dapat digambar sebagai graf sederhana, karena "
                 "derajat melebihi jumlah simpul lain"
@@ -408,13 +489,12 @@ void cekParitasDanHavelHakimi() {
         break;
       }
 
-      for (int i = 0; i < k; i++)
-        d[i]--;
-
       bool adaNegatif = false;
-      for (int i = 0; i < sisa; i++)
+      for (int i = 0; i < derajatTerbesar; i++) {
+        d[i]--;
         if (d[i] < 0)
           adaNegatif = true;
+      }
       if (adaNegatif) {
         bisaDigambar = false;
         cout << "Tidak dapat digambar sebagai graf sederhana, karena "
@@ -430,269 +510,46 @@ void cekParitasDanHavelHakimi() {
 }
 
 int main() {
-  auto bacaTeksSoal = []() {
-    string teks, line;
+  while (true) {
+    cout << "\nINPUT SOAL\n" << BORDER << endl;
+    cout << "Paste teks soal, akhiri dengan baris kosong:" << endl;
+    string line;
     while (getline(cin, line)) {
       if (line.find_first_not_of(" \t") == string::npos)
         break;
-      teks += (teks.empty() ? "" : "\n") + line;
     }
-    return teks;
-  };
-  auto pilihJenisSoal = []() {
-    while (true) {
-      cout << "\nJenis penyelesaian:" << endl;
-      for (int i = 0; i < jumlahSoal; i++)
-        cout << "  " << i + 1 << ". " << judulSoal[i] << endl;
-      cout << "Input jenisSoal (1-5): ";
 
-      int jenisSoal;
-      if (!(cin >> jenisSoal)) {
-        cin.clear();
-        cin.ignore(1000, '\n');
-        cout << "Input harus berupa angka." << endl;
-        continue;
-      }
+    cout << "\nPilih subab:" << endl;
+    cout << "  1. Graf Teratur" << endl;
+    cout << "  2. Graf Berderajat Sama" << endl;
+    cout << "  3. Euler dan Hamilton" << endl;
+    cout << "  4. DFS dan BFS" << endl;
+    cout << "  5. Paritas dan Havel-Hakimi" << endl;
+    cout << "\nInput subab (1 sampai 5): ";
+    int subab;
+    if (!(cin >> subab)) {
+      cin.clear();
       cin.ignore(1000, '\n');
-      if (jenisSoal >= 1 && jenisSoal <= jumlahSoal)
-        return jenisSoal;
-      cout << "Jenis soal tidak tersedia" << endl;
-    }
-  };
-  auto tampilkanGambar = [](const string &path) {
-    if (path.empty())
-      return;
-    cout << endl << "Gambar referensi:" << endl;
-    if (system(("chafa --size=45x14 " + path).c_str()) != 0)
-      cout << "Gambar tidak dapat ditampilkan. Install Chafa dengan: sudo apt "
-              "install chafa"
-           << endl;
-  };
-  string teksSoalAktif;
-  int soalAktif = 0;
-
-  while (true) {
-    // ---------- INPUT SOAL ----------
-    while (true) {
-      cout << "\nINPUT SOAL\n" << BORDER << endl;
-      cout << "Paste teks soal, akhiri dengan baris kosong:" << endl;
-
-      string teks = bacaTeksSoal();
-      if (teks.empty()) {
-        cout << "Soal masih kosong, coba lagi." << endl;
-        continue;
-      }
-
-      teksSoalAktif = teks;
-      break;
-    }
-
-    // ---------- MAIN MENU ----------
-    while (true) {
-      cout << "\nMAIN MENU\n" << DIVIDER << endl;
-      if (soalAktif > 0)
-        cout << "Soal aktif : " << soalAktif << ". " << judulSoal[soalAktif - 1]
-             << endl;
-      else if (!teksSoalAktif.empty())
-        cout << "Soal aktif : "
-             << teksSoalAktif.substr(0, teksSoalAktif.find('\n')) << endl;
-      else
-        cout << "Soal aktif : Belum dipilih" << endl;
-      cout << DIVIDER << endl;
-      cout << "  1. Pecahkan Soal" << endl;
-      cout << "  2. Daftar Soal" << endl;
-      cout << "  3. Input Soal Baru" << endl;
-      cout << "  4. Keluar" << endl;
-      cout << DIVIDER << endl << "Input choice: ";
-
-      int choice;
-      if (!(cin >> choice)) {
-        cin.clear();
-        cin.ignore(1000, '\n');
-        cout << "Input harus berupa angka." << endl;
-        continue;
-      }
+      subab = 0;
+    } else {
       cin.ignore(1000, '\n');
-
-      if (choice == 4) {
-        cout << "Program berhenti. Terima kasih!" << endl;
-        return 0;
-      }
-      if (choice == 2) { // lihatSoal(soalAktif)
-        while (true) {
-          cout << "\nDAFTAR SOAL\n" << BORDER << endl;
-          for (int i = 0; i < jumlahSoal; i++)
-            cout << "  " << i + 1 << ". " << judulSoal[i]
-                 << endl;
-          cout << "\n  6. Input soal sendiri" << endl;
-          cout << "  0. Kembali" << endl << DIVIDER << endl;
-          cout << "Pilih soal [0-6]: ";
-
-          int pilihan;
-          if (!(cin >> pilihan)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << "Input harus berupa angka." << endl;
-            continue;
-          }
-          cin.ignore(1000, '\n');
-
-          if (pilihan == 0)
-            break;
-          if (pilihan == 6) {
-            cout << "\nPaste teks soal, akhiri dengan baris kosong:" << endl;
-            string teks = bacaTeksSoal();
-            if (teks.empty()) {
-              cout << "Soal masih kosong, coba lagi." << endl;
-              continue;
-            }
-            teksSoalAktif = teks;
-            soalAktif = pilihJenisSoal();
-          } else if (pilihan >= 1 && pilihan <= jumlahSoal) {
-            soalAktif = pilihan;
-            teksSoalAktif = teksSoal[pilihan - 1];
-          } else {
-            cout << "Nomor soal tidak tersedia" << endl;
-            continue;
-          }
-
-          cout << "\nSoal aktif: " << teksSoalAktif << endl;
-          tampilkanGambar(gambarSoal[soalAktif - 1]);
-          break;
-        }
-        continue;
-      }
-      if (choice == 3) { // Input Soal
-        cout << "\nPaste teks soal, akhiri dengan baris kosong:" << endl;
-        string teks = bacaTeksSoal();
-        if (teks.empty()) {
-          cout << "Soal masih kosong, coba lagi." << endl;
-          continue;
-        }
-        teksSoalAktif = teks;
-        soalAktif = 0;
-        cout << "\nSoal aktif: " << teksSoalAktif << endl;
-        continue;
-      }
-      if (choice != 1) {
-        cout << "Pilihan tidak tersedia." << endl;
-        continue;
-      }
-
-      // ---------- INPUT SOLVERNUMBER ----------
-      while (true) {
-        cout << "\nPECAHKAN SOAL\n" << BORDER << endl;
-        for (int i = 0; i < jumlahSoal; i++)
-          cout << "  " << i + 1 << ". " << judulSoal[i] << endl;
-        cout << "\n  0. Kembali" << endl << DIVIDER << endl;
-        cout << "Input solverNumber [0-5]: ";
-
-        int solverNumber;
-        if (!(cin >> solverNumber)) {
-          cin.clear();
-          cin.ignore(1000, '\n');
-          cout << "Input harus berupa angka." << endl;
-          continue;
-        }
-        cin.ignore(1000, '\n');
-
-        if (solverNumber == 0)
-          break;
-        if (solverNumber < 1 || solverNumber > jumlahSoal) {
-          cout << "Nomor solver tidak tersedia." << endl;
-          continue;
-        }
-
-        bool tryAgain = false;
-        do {
-          tryAgain = false;
-          char tryAgainInput;
-
-          if (solverNumber == 1) {
-            cout << "\nSOLVER 1 - GRAF TERATUR\n" << BORDER << endl;
-            int n, r;
-            while (true) {
-              cout << "Input n (jumlah simpul): ";
-              while (!(cin >> n)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Input harus berupa angka." << endl
-                     << "Input n (jumlah simpul): ";
-              }
-              cout << "Input r (derajat tiap simpul): ";
-              while (!(cin >> r)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Input harus berupa angka." << endl << "Input r (derajat tiap simpul): ";
-              }
-              cin.ignore(1000, '\n');
-              if (n < 0 || r < 0)
-                cout << "n dan r tidak boleh negatif." << endl;
-              else
-                break;
-            }
-
-            const int jumlahDerajat = n * r;
-            cout << "\njumlahDerajat = n * r = " << n << " * " << r << " = "
-                 << jumlahDerajat << endl;
-            if (jumlahDerajat % 2 == 0) {
-              const int jumlahSisi = (n * r) / 2;
-              cout << "jumlahSisi = (n * r) / 2 = " << jumlahSisi << endl;
-              cout << "Dapat digambar, jumlah sisi = " << jumlahSisi << endl;
-            } else {
-              cout << "Tidak dapat digambar, karena jumlah derajat semua "
-                      "simpulnya ganjil"
-                   << endl;
-            }
-          } else if (solverNumber == 2) {
-            cout << "\nSOLVER 2 - GRAF BERDERAJAT SAMA\n" << BORDER << endl;
-            int e, r;
-            while (true) {
-              cout << "Input e (jumlah sisi): ";
-              while (!(cin >> e)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Input harus berupa angka." << endl << "Input e (jumlah sisi): ";
-              }
-              cout << "Input r (derajat tiap simpul): ";
-              while (!(cin >> r)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                cout << "Input harus berupa angka." << endl << "Input r (derajat tiap simpul): ";
-              }
-              cin.ignore(1000, '\n');
-              if (r > 0)
-                break;
-              cout << "r harus lebih dari 0." << endl;
-            }
-
-            const int jumlahDerajat = 2 * e;
-            cout << "\njumlahDerajat = 2 * e = 2 * " << e << " = " << jumlahDerajat
-                 << endl;
-            if (jumlahDerajat % r == 0) {
-              cout << "n = jumlahDerajat / r = " << jumlahDerajat << " / " << r
-                   << " = " << jumlahDerajat / r << endl;
-              cout << "Jumlah simpul graf = " << jumlahDerajat / r << endl;
-            } else {
-              cout << "Graf tidak dapat dibentuk, karena jumlah simpul bukan "
-                      "bilangan bulat"
-                   << endl;
-            }
-          } else if (solverNumber == 3) {
-            cekEulerAtauHamilton();
-          } else if (solverNumber == 4) {
-            cekDfsAtauBfs();
-          } else {
-            cekParitasDanHavelHakimi();
-          }
-
-          cout << "\nInput tryAgain ( Y / n ): ";
-          cin >> tryAgainInput;
-          cin.ignore(1000, '\n');
-          tryAgain = tryAgainInput == 'Y' || tryAgainInput == 'y';
-        } while (tryAgain);
-        break;
-      }
     }
+
+    if (subab == 1)
+      grafTeratur();
+    else if (subab == 2)
+      derajatSama();
+    else if (subab == 3)
+      cekEulerAtauHamilton();
+    else if (subab == 4)
+      cekDfsAtauBfs();
+    else if (subab == 5)
+      cekParitasDanHavelHakimi();
+    else {
+      cout << "Subab tidak tersedia" << endl;
+      continue;
+    }
+    break;
   }
+  return 0;
 }

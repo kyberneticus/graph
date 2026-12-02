@@ -1,0 +1,32 @@
+
+INPUT SOAL
+==========================================
+Paste teks soal, akhiri dengan baris kosong:
+
+Pilih subab:
+  1. Graf Teratur
+  2. Graf Berderajat Sama
+  3. Euler dan Hamilton
+  4. DFS dan BFS
+  5. Paritas dan Havel-Hakimi
+
+Input subab (1 sampai 5): 
+SOLVER 3 - EULER DAN HAMILTON
+==========================================
+Input jenisGraf (1 = tidak berarah, 2 = berarah): Input jumlahSimpul (jumlah simpul, 1-10): 
+ADJACENCY MATRIX
+==========================================
+M = matrix
+
+Isi jumlah sisi dari simpul baris ke simpul kolom.
+Diagonal = loop; nilai lebih dari 1 = sisi ganda.
+
+Baris 1:
+  M[1][1] = 
+ADJACENCY MATRIX
+==========================================
+        1
+---------
+  1 |   1
+Graf Euler
+Graf Semi Hamilton
