@@ -17,7 +17,7 @@ Input jumlahSimpul (1-10): Jumlah simpul tidak valid
 Input jumlahSimpul (1-10): Jumlah simpul tidak valid
 Input jumlahSimpul (1-10): 
 Input derajat tiap simpul:
-  d[1] = 
+  barisanDerajat[1] = 
 jumlahDerajat = 0
 Barisan: 0
 Dapat digambar sebagai graf sederhana

@@ -15,7 +15,7 @@ SOLVER 5 - PARITAS DAN HAVEL-HAKIMI
 ==========================================
 Input jumlahSimpul (1-10): 
 Input derajat tiap simpul:
-  d[1] =   d[2] =   d[3] = 
+  barisanDerajat[1] =   barisanDerajat[2] =   barisanDerajat[3] = 
 jumlahDerajat = 8
 Barisan: 3 3 2
 Tidak dapat digambar sebagai graf sederhana, karena derajat melebihi jumlah simpul lain

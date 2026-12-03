@@ -419,7 +419,7 @@ void cekParitasDanHavelHakimi() {
     cout << "Jumlah simpul tidak valid" << endl;
   }
 
-  int d[MAX_VERTICES] = {};
+  int barisanDerajat[MAX_VERTICES] = {};
   int jumlahDerajat = 0;
   while (true) {
     bool derajatValid = true;
@@ -427,19 +427,19 @@ void cekParitasDanHavelHakimi() {
     jumlahDerajat = 0;
     cout << "\nInput derajat tiap simpul:" << endl;
     for (int i = 0; i < jumlahSimpul; i++) {
-      cout << "  d[" << i + 1 << "] = ";
-      if (!(cin >> d[i])) {
+      cout << "  barisanDerajat[" << i + 1 << "] = ";
+      if (!(cin >> barisanDerajat[i])) {
         cin.clear();
         cin.ignore(1000, '\n');
-        d[i] = -1;
+        barisanDerajat[i] = -1;
         barisGagal = true;
       }
-      if (d[i] < 0) {
+      if (barisanDerajat[i] < 0) {
         derajatValid = false;
         cout << "Nilai derajat tidak valid" << endl;
         break;
       }
-      jumlahDerajat += d[i];
+      jumlahDerajat += barisanDerajat[i];
     }
     if (derajatValid) {
       cin.ignore(1000, '\n');
@@ -459,26 +459,26 @@ void cekParitasDanHavelHakimi() {
     bool bisaDigambar = true;
 
     while (true) {
-      // urutkan d dari besar ke kecil
+      // urutkan barisanDerajat dari besar ke kecil
       for (int i = 0; i < jumlahSimpul; i++)
         for (int j = i + 1; j < jumlahSimpul; j++)
-          if (d[j] > d[i]) {
-            int tukar = d[i];
-            d[i] = d[j];
-            d[j] = tukar;
+          if (barisanDerajat[j] > barisanDerajat[i]) {
+            int tukar = barisanDerajat[i];
+            barisanDerajat[i] = barisanDerajat[j];
+            barisanDerajat[j] = tukar;
           }
 
       cout << "Barisan:";
       for (int i = 0; i < jumlahSimpul; i++)
-        cout << " " << d[i];
+        cout << " " << barisanDerajat[i];
       cout << endl;
 
-      if (jumlahSimpul == 0 || d[0] == 0)
+      if (jumlahSimpul == 0 || barisanDerajat[0] == 0)
         break;
 
-      int derajatTerbesar = d[0];
+      int derajatTerbesar = barisanDerajat[0];
       for (int i = 0; i < jumlahSimpul - 1; i++)
-        d[i] = d[i + 1];
+        barisanDerajat[i] = barisanDerajat[i + 1];
       jumlahSimpul--;
 
       if (derajatTerbesar > jumlahSimpul) {
@@ -491,8 +491,8 @@ void cekParitasDanHavelHakimi() {
 
       bool adaNegatif = false;
       for (int i = 0; i < derajatTerbesar; i++) {
-        d[i]--;
-        if (d[i] < 0)
+        barisanDerajat[i]--;
+        if (barisanDerajat[i] < 0)
           adaNegatif = true;
       }
       if (adaNegatif) {
